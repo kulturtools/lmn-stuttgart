@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Archive browser test</title>
+<main class="lmn-archive">
+  <input type="search" aria-label="Search">
+  <button class="lmn-archive-prev" type="button">Previous</button>
+  <button class="lmn-archive-next" type="button">Next</button>
+  <div class="lmn-archive-output"></div>
+</main>
+<output id="result">PENDING</output>
+<script>
+window.LMN_ARCHIVE_DATA = [
+  { date: '01.01.2024', venue: 'Probesaal', musicians: ['Demo Duo'] },
+  { date: '01.01.2025', venue: 'Übungsraum', musicians: ['Demo Trio'] }
+];
+</script>
+<script src="../archive.js"></script>
+<script>
+function check(condition, message) {
+  if (!condition) {
+    document.querySelector('#result').textContent = 'FAIL: ' + message;
+    throw new Error(message);
+  }
+}
+const input = document.querySelector('input');
+const search = (term) => {
+  input.value = term;
+  input.dispatchEvent(new Event('input'));
+};
+const years = Array.from(document.querySelectorAll('.lmn-archive-year'), (el) => el.textContent);
+check(years.join(',') === '2025,2024', 'Year groups should be in descending order');
+search('ubungsraum');
+check(document.querySelectorAll('.lmn-archive-concert').length === 1, 'Accent-insensitive search should return one record');
+check(document.querySelector('.lmn-archive-concert').textContent.includes('Übungsraum'), 'The matching venue should be visible');
+search('no matching entry');
+check(document.querySelector('.lmn-archive-empty'), 'No results should display an empty state');
+search('');
+check(document.querySelectorAll('.lmn-archive-concert').length === 2, 'Clearing search should restore both records');
+document.querySelector('#result').textContent = 'PASS: archive browser checks';
+</script>
